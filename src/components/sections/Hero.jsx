@@ -1,9 +1,10 @@
 // 📄 components/sections/Hero.jsx
 import { motion } from "framer-motion"
-import { content } from "@/data/content"
+import { useLanguage } from "@/i18n/language";
 
 // 💡 Page အလိုက် ပို့ပေးမယ့် title နဲ့ subtitle ကို Props အနေနဲ့ လက်ခံလိုက်ပါတယ်
 function Hero({ images, title, subtitle }) {
+  const { content } = useLanguage();
     return (
         <div>
             <section className="w-full relative bg-[#0B5FB2] overflow-hidden">
@@ -36,7 +37,7 @@ function Hero({ images, title, subtitle }) {
                     >
                         {title && (
                             <motion.h1
-                                className="text-white font-aj11 leading-[2] text-xl md:text-4xl lg:text-[64px] drop-shadow-md md:w-[65%]"
+                                className="text-white font-aj11 leading-[2] text-xl md:text-4xl lg:text-[64px] drop-shadow-md whitespace-pre-line md:w-[65%]"
                                 variants={{
                                     hidden: { opacity: 0, x: -40, filter: "blur(6px)" },
                                     visible: {

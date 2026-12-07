@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 import { fadeInLeft, fadeInRight } from "@/utils/animations";
 import { Link } from "react-router-dom";
 
 export function HeroSection() {
+  const { content } = useLanguage();
   return (
     <section className="relative w-full min-h-[500px] md:min-h-[600px] lg:min-h-[700px] bg-background-light overflow-hidden pt-[var(--section-py)] md:pt-[var(--section-py-lg)]">
       {/* Background Image - Full Width */}

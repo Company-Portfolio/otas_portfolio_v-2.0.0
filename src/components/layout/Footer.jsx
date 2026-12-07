@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom"
-import { content } from "@/data/content"
+import { useLanguage } from "@/i18n/language";
 
 export function Footer() {
+  const { content } = useLanguage();
   const location = useLocation();
   const isActive = (href) => location.pathname === href;
 

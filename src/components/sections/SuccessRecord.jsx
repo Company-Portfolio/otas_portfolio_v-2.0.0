@@ -1,7 +1,8 @@
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 import { motion } from "framer-motion";
 
 function SuccessRecord() {
+  const { content } = useLanguage();
     const containerVariants = {
         hidden: { opacity: 0 },
         visible: {

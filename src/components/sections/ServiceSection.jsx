@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 import { fadeInUp, fadeInLeft, staggerContainer } from "@/utils/animations";
 
 export function ServiceSection() {
+  const { content } = useLanguage();
   return (
     <section className="py-[var(--section-py)] lg:py-[var(--section-py-lg)] bg-white">
       <div className="mx-auto max-w-7xl px-[var(--container-px)] sm:px-[var(--container-px-sm)] lg:px-[var(--container-px-lg)]">

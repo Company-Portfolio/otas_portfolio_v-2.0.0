@@ -1,10 +1,11 @@
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 import { fadeInUp, staggerContainer } from "@/utils/animations";
 
 export function TestimonialSection() {
+  const { content } = useLanguage();
   const scrollRef = useRef(null);
 
   const scroll = (direction) => {
@@ -34,7 +35,7 @@ export function TestimonialSection() {
           <button
             onClick={() => scroll("left")}
             className="absolute left-2 lg:left-[-24px] top-1/2 -translate-y-1/2 z-10 hidden md:flex items-center justify-center w-12 h-12 rounded-full bg-white border border-gray-100 shadow-md hover:bg-gray-50 text-gray-700 hover:text-primary transition-all duration-200 cursor-pointer"
-            aria-label="Previous testimonial"
+            aria-label={content.ui.testimonials.previous}
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -86,7 +87,7 @@ export function TestimonialSection() {
           <button
             onClick={() => scroll("right")}
             className="absolute right-2 lg:right-[-24px] top-1/2 -translate-y-1/2 z-10 hidden md:flex items-center justify-center w-12 h-12 rounded-full bg-white border border-gray-100 shadow-md hover:bg-gray-50 text-gray-700 hover:text-primary transition-all duration-200 cursor-pointer"
-            aria-label="Next testimonial"
+            aria-label={content.ui.testimonials.next}
           >
             <ChevronRight className="w-6 h-6" />
           </button>

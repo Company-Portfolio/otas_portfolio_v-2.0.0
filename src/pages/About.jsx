@@ -1,5 +1,5 @@
 import { CardContent } from "@/components/ui/card"
-import { content } from "@/data/content"
+import { useLanguage } from "@/i18n/language";
 import Hero from "@/components/sections/Hero"
 import { motion } from "framer-motion";
 import { TestimonialSection } from "../components/sections/TestimonialSection";
@@ -8,13 +8,15 @@ import { SEO } from "@/components/SEO";
 // 💡 ၁။ Framer Motion ကို Import ယူခြင်း
 
 export function About() {
+  const { content } = useLanguage();
+  const { aboutTitle, aboutDescription } = content.ui.seo;
   const aboutSchema = {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "@id": "https://otastechsolutions.com/about#webpage",
     "url": "https://otastechsolutions.com/about",
     "name": "About OTAS Tech Solutions | AI Automation & Custom Software in Myanmar",
-    "description": "OTAS Tech Solutions သည် ရန်ကုန်မြို့အခြေစိုက် နည်းပညာကုမ္ပဏီဖြစ်ပြီး မြန်မာလုပ်ငန်းရှင်များအတွက် AI Agent Automation၊ Custom Software နှင့် Business Website များကို ၅ နှစ်ကျော် လက်တွဲဆောင်ရွက်ပေးနေပါသည်။",
+    "description": aboutDescription,
     "isPartOf": {
       "@id": "https://otastechsolutions.com/#website"
     },
@@ -63,18 +65,14 @@ export function About() {
   return (
     <main className="overflow-x-hidden">
       <SEO
-        title="About Us"
-        description="OTAS Tech Solutions သည် ရန်ကုန်မြို့အခြေစိုက် နည်းပညာကုမ္ပဏီဖြစ်ပြီး မြန်မာလုပ်ငန်းရှင်များအတွက် AI Agent Automation၊ Custom Software နှင့် Business Website များကို ၅ နှစ်ကျော် လက်တွဲဆောင်ရွက်ပေးနေပါသည်။"
+        title={aboutTitle}
+        description={aboutDescription}
         canonicalUrl="https://otastechsolutions.com/about"
         schema={aboutSchema}
       />
       {/* Hero Section */}
       <section className="w-full relative">
-        <Hero images={content.about.hero.image} title={
-          <>
-            လူကြီးမင်းတို့ရဲ့ လုပ်ငန်းအခက်အခဲတွေကို <br />နည်းပညာနဲ့ ကူညီ‌ဖြေရှင်းပေးမဲ့ အိုတက်စ်
-          </>
-        } />
+        <Hero images={content.about.hero.image} title={content.about.hero.title} />
 
         {/* Entry Fade Animation for Main Hero Image */}
         {/* <motion.div

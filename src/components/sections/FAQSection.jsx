@@ -6,10 +6,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 import { fadeInUp, staggerContainer } from "@/utils/animations";
 
 export function FAQSection() {
+  const { content } = useLanguage();
   return (
     <section className="py-[var(--section-py)] lg:py-[var(--section-py-lg)] bg-[#050505] text-white">
       <div className="mx-auto max-w-7xl px-[var(--container-px)] sm:px-[var(--container-px-sm)] lg:px-[var(--container-px-lg)] flex flex-col items-start">

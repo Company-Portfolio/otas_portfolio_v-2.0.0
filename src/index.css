@@ -28,6 +28,28 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/Oswald-Latin.woff2') format('woff2');
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans';
+  src: url('/fonts/NotoSans-Latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --site-sans: 'PoppinsLocal', 'Poppins', 'PadaukLocal', system-ui, sans-serif;
+}
+
+html[lang="en"] {
+  --site-sans: 'Noto Sans', 'PadaukLocal', system-ui, sans-serif;
+}
+
 @theme inline {
   /* Figma Design Colors - OTAS Portfolio */
   --color-primary: #007FFF;
@@ -71,7 +93,7 @@
   --color-muted-foreground: #6B7280;
 
   /* Font Family */
-  --font-sans: 'PoppinsLocal', 'Poppins', system-ui, sans-serif;
+  --font-sans: var(--site-sans);
   --font-myanmar: 'PadaukLocal', 'Padauk', sans-serif;
   --font-heading: 'PadaukLocal', 'Padauk', sans-serif;
 
@@ -103,7 +125,15 @@
 /* Custom Utilities */
 @layer utilities {
   .font-aj11 {
-    font-family: 'AJ11Local', sans-serif;
+    font-family: 'AJ11Local', 'PadaukLocal', sans-serif;
+  }
+
+  html[lang="en"] :where(.font-aj11, .font-myanmar, .font-heading) {
+    font-family: var(--site-sans);
+  }
+
+  html[lang="en"] :is(h1, h2, h3, h4, h5, h6) {
+    font-family: 'Oswald', var(--site-sans);
   }
 
   .glass {
@@ -154,6 +184,10 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-myanmar);
+  }
+
+  html[lang="en"] body {
+    font-family: var(--site-sans);
   }
 
   h1,

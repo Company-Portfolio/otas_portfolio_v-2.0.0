@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n/language";
 import { useState, useEffect, useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function BlogList() {
+  const { content, language } = useLanguage();
+  const copy = content.ui.blogList;
   const [searchParams, setSearchParams] = useSearchParams();
 
   // URL state
@@ -43,7 +46,7 @@ export function BlogList() {
   });
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [hasError, setHasError] = useState(false);
 
   // Fetch categories
   useEffect(() => {
@@ -70,7 +73,7 @@ export function BlogList() {
 
     async function loadBlogs() {
       setLoading(true);
-      setError(null);
+      setHasError(false);
       try {
         const res = await getBlogs({
           page: currentPage,
@@ -99,10 +102,7 @@ export function BlogList() {
       } catch (err) {
         if (isMounted) {
           console.error("Failed to fetch blogs:", err);
-          setError(
-            err.message ||
-              "ဆောင်းပါးများ ရယူရာတွင် အခက်အခဲရှိနေပါသည်။ ကျေးဇူးပြု၍ ပြန်လည်ကြိုးစားပေးပါ။"
-          );
+          setHasError(true);
           setBlogs([]);
         }
       } finally {
@@ -123,7 +123,7 @@ export function BlogList() {
   // Refresh data handler
   const handleRetry = useCallback(() => {
     setLoading(true);
-    setError(null);
+    setHasError(false);
     getBlogs({
       page: currentPage,
       limit: 9,
@@ -145,11 +145,8 @@ export function BlogList() {
           );
         }
       })
-      .catch((err) => {
-        setError(
-          err.message ||
-            "ဆောင်းပါးများ ရယူရာတွင် အခက်အခဲရှိနေပါသည်။ ကျေးဇူးပြု၍ ပြန်လည်ကြိုးစားပေးပါ။"
-        );
+      .catch(() => {
+        setHasError(true);
       })
       .finally(() => {
         setLoading(false);
@@ -203,7 +200,7 @@ export function BlogList() {
     if (!dateStr) return "";
     try {
       const date = new Date(dateStr);
-      return date.toLocaleDateString("en-US", {
+      return date.toLocaleDateString(language, {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -229,15 +226,15 @@ export function BlogList() {
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-primary text-xs sm:text-sm font-medium mb-4 shadow-xs">
               <Sparkles className="h-4 w-4 text-primary" />
-              <span>OTAS Insights & Articles</span>
+              <span>{copy.badge}</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-aj11 text-slate-900 tracking-tight leading-tight">
-              ဗဟုသုတ နှင့် နည်းပညာ <span className="text-primary">ဆောင်းပါးများ</span>
+              {copy.heading} <span className="text-primary">{copy.headingAccent}</span>
             </h1>
 
             <p className="mt-4 text-base sm:text-lg text-slate-600 font-sans leading-relaxed">
-              စီးပွားရေးလုပ်ငန်းများအတွက် ခေတ်မီနည်းပညာ၊ AI Solutions နှင့် Software Development ဆိုင်ရာ အသုံးဝင်သော ဗဟုသုတများကို မျှဝေပေးထားပါသည်။
+              {copy.description}
             </p>
 
             {/* Search Input Box */}
@@ -251,13 +248,15 @@ export function BlogList() {
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="ဆောင်းပါး ခေါင်းစဉ် သို့မဟုတ် အကြောင်းအရာ ရှာဖွေပါ..."
+                  placeholder={copy.searchPlaceholder}
+                  aria-label={copy.searchPlaceholder}
                   className="w-full pl-12 pr-24 py-3.5 bg-white border border-slate-200 rounded-2xl shadow-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all text-sm sm:text-base font-sans"
                 />
                 {searchInput && (
                   <button
                     type="button"
                     onClick={handleClearSearch}
+                    aria-label={copy.clearSearch}
                     className="absolute right-20 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full"
                   >
                     <X className="h-4 w-4" />
@@ -268,7 +267,7 @@ export function BlogList() {
                 type="submit"
                 className="absolute right-1.5 top-1.5 bottom-1.5 px-5 bg-primary hover:bg-primary-dark text-white rounded-xl shadow-xs transition-all font-sans text-sm"
               >
-                ရှာမည်
+                {copy.search}
               </Button>
             </form>
 
@@ -276,9 +275,10 @@ export function BlogList() {
             {selectedTag && (
               <div className="mt-4 inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-800 px-3 py-1 rounded-full text-xs font-medium">
                 <Tag className="h-3.5 w-3.5" />
-                <span>Tag: {selectedTag}</span>
+                <span>{copy.tag}: {selectedTag}</span>
                 <button
                   onClick={handleClearTag}
+                  aria-label={copy.clearTag}
                   className="hover:text-blue-950 ml-1 p-0.5 rounded-full"
                 >
                   <X className="h-3 w-3" />
@@ -304,7 +304,7 @@ export function BlogList() {
                   : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
               )}
             >
-              အားလုံး (All)
+              {copy.all}
             </button>
 
             {categories.map((cat) => (
@@ -338,15 +338,16 @@ export function BlogList() {
           {/* Sort Selector */}
           <div className="flex items-center gap-2 self-end md:self-auto">
             <Filter className="h-4 w-4 text-slate-400" />
-            <span className="text-xs text-slate-500 font-medium">စီစဉ်ရန်:</span>
+            <span className="text-xs text-slate-500 font-medium">{copy.sort}:</span>
             <select
+              aria-label={copy.sort}
               value={selectedSort}
               onChange={(e) => handleSortChange(e.target.value)}
               className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary cursor-pointer"
             >
-              <option value="latest">နောက်ဆုံးရ (Latest)</option>
-              <option value="popular">လူကြိုက်များ (Popular)</option>
-              <option value="oldest">အရင်ဆုံး (Oldest)</option>
+              <option value="latest">{copy.latest}</option>
+              <option value="popular">{copy.popular}</option>
+              <option value="oldest">{copy.oldest}</option>
             </select>
           </div>
         </div>
@@ -383,37 +384,37 @@ export function BlogList() {
           )}
 
           {/* Error State */}
-          {!loading && error && (
+          {!loading && hasError && (
             <div className="text-center py-16 px-4 bg-white rounded-3xl border border-red-100 shadow-xs max-w-xl mx-auto">
               <div className="inline-flex p-3 rounded-2xl bg-red-50 text-red-500 mb-4">
                 <AlertCircle className="h-8 w-8" />
               </div>
               <h3 className="text-xl font-bold text-slate-800 mb-2">
-                ဆောင်းပါးများ ရယူရာတွင် ချို့ယွင်းချက်ဖြစ်ပေါ်နေပါသည်
+                {copy.error}
               </h3>
-              <p className="text-slate-500 text-sm mb-6">{error}</p>
+              <p className="text-slate-500 text-sm mb-6">{copy.loadFailed}</p>
               <Button
                 onClick={handleRetry}
                 variant="outline"
                 className="inline-flex items-center gap-2 border-primary text-primary hover:bg-primary/5 rounded-xl cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
-                <span>ပြန်လည်ကြိုးစားမည်</span>
+                <span>{copy.retry}</span>
               </Button>
             </div>
           )}
 
           {/* Empty State */}
-          {!loading && !error && blogs.length === 0 && (
+          {!loading && !hasError && blogs.length === 0 && (
             <div className="text-center py-20 px-4 bg-white rounded-3xl border border-slate-100 shadow-xs max-w-lg mx-auto">
               <div className="inline-flex p-4 rounded-3xl bg-blue-50 text-primary mb-4">
                 <BookOpen className="h-10 w-10" />
               </div>
               <h3 className="text-xl font-bold text-slate-800 mb-2">
-                ဆောင်းပါး မတွေ့ရှိပါ
+                {copy.empty}
               </h3>
               <p className="text-slate-500 text-sm mb-6">
-                ရှာဖွေထားသော စကားလုံး သို့မဟုတ် ကဏ္ဍအတွက် ဆောင်းပါးများ မရှိသေးပါ။
+                {copy.emptyDescription}
               </p>
               <Button
                 onClick={() => {
@@ -422,13 +423,13 @@ export function BlogList() {
                 }}
                 className="bg-primary hover:bg-primary-dark text-white rounded-xl shadow-xs font-sans text-sm"
               >
-                အားလုံးကို ပြန်ပြပါ
+                {copy.reset}
               </Button>
             </div>
           )}
 
           {/* Blogs Grid */}
-          {!loading && !error && blogs.length > 0 && (
+          {!loading && !hasError && blogs.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               <AnimatePresence mode="popLayout">
                 {blogs.map((blog, idx) => (
@@ -469,7 +470,7 @@ export function BlogList() {
                       {/* Read time badge */}
                       <div className="absolute bottom-3 right-3 bg-black/60 backdrop-blur-xs text-white text-xs px-2.5 py-1 rounded-md flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        <span>{blog.readTime || 5} min read</span>
+                        <span>{blog.readTime || 5} {copy.readTime}</span>
                       </div>
                     </Link>
 
@@ -484,7 +485,7 @@ export function BlogList() {
                           </span>
                           <span className="flex items-center gap-1 text-slate-400">
                             <Eye className="h-3.5 w-3.5" />
-                            {blog.views || 0} views
+                            {blog.views || 0} {blog.views === 1 ? copy.view : copy.views}
                           </span>
                         </div>
 
@@ -509,7 +510,7 @@ export function BlogList() {
                             </span>
                           ) : (
                             <span className="text-xs text-slate-400">
-                              {blog.authorName || "OTAS Team"}
+                              {blog.authorName || copy.author}
                             </span>
                           )}
                         </div>
@@ -518,7 +519,7 @@ export function BlogList() {
                           to={`/blog/${blog.slug}`}
                           className="inline-flex items-center gap-1 text-xs font-bold text-primary group-hover:translate-x-1 transition-transform"
                         >
-                          <span>ဆက်ဖတ်ရန်</span>
+                          <span>{copy.readMore}</span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
@@ -541,7 +542,7 @@ export function BlogList() {
               className="rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4 mr-1" />
-              <span>ရှေ့သို့</span>
+              <span>{copy.previous}</span>
             </Button>
 
             {/* Page numbers */}
@@ -589,7 +590,7 @@ export function BlogList() {
               disabled={pagination.page >= pagination.pages}
               className="rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
             >
-              <span>နောက်သို့</span>
+              <span>{copy.next}</span>
               <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           </div>

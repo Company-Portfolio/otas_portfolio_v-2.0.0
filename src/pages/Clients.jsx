@@ -2,12 +2,13 @@
 // import { Card, CardContent } from "@/components/ui/card"
 // import { Button } from "@/components/ui/button"
 // import { ArrowRight } from "lucide-react"
-import { content } from "@/data/content"
+import { useLanguage } from "@/i18n/language";
 import Hero from '@/components/sections/Hero'
 
 import { motion } from "framer-motion";
 
 export function Clients() {
+  const { content } = useLanguage();
 
   const fadeInUp = {
     hidden: { opacity: 0, y: 30 },
@@ -29,10 +30,7 @@ export function Clients() {
   return (
     <main className="overflow-x-hidden">
       {/* Hero Section */}
-      <Hero images={content.clients.banner} title={<span>
-        လုပ်ငန်းရှင်တွေရဲ့အောင်မြင်မှုက<br />
-        အိုတက်စ်ရဲ့ အောင်မြင်မှုနဲ့ ထပ်တူကျပါတယ်
-      </span>} className="w-full" />
+      <Hero images={content.clients.banner} title={content.heroImg.businessPartner} className="w-full" />
 
       {/* Highlight Message Section */}
       <section>
@@ -44,14 +42,8 @@ export function Clients() {
           variants={staggerContainer}
         >
           <h2 className="text-center mt-20 font-bold font-myanmar text-[22px] md:text-[30px] lg:text-[36px] xl:text-[40px] 2xl:text-[44px]  w-full text-primary leading-tight md:leading-normal">
-            <motion.span variants={fadeInUp} className="block">
-              အိုတက်စ်အနေနဲ့ ၅ နှစ်တာ ကာလအတွင်း မတူညီတဲ့
-            </motion.span>
-            <motion.span variants={fadeInUp} className="block">
-              စီးပွားရေး အမျိုးအစား ၆ မျိုးထဲမှ လုပ်ငန်းပေါင်း ၄၀ ကျော်ရဲ့
-            </motion.span>
-            <motion.span variants={fadeInUp} className="block">
-              အခက်အခဲတွေကို တာဝန်ယူ ကူညီဖြေရှင်းပေးနိုင်ခဲ့ပါတယ်
+            <motion.span variants={fadeInUp} className="mx-auto block max-w-6xl">
+              {content.ui.clients.highlight}
             </motion.span>
           </h2>
         </motion.div>

@@ -1,3 +1,5 @@
+import { SEO } from "@/components/SEO";
+import { useLanguage } from "@/i18n/language";
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -20,6 +22,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export function BlogDetail() {
+  const { content, language } = useLanguage();
+  const copy = content.ui.blogDetail;
   const { slug } = useParams();
   const navigate = useNavigate();
 
@@ -37,21 +41,12 @@ export function BlogDetail() {
         const res = await getBlogBySlug(slug);
         if (res && res.data) {
           setBlog(res.data);
-          // Set dynamic document title and meta description
-          document.title = `${res.data.title} | OTAS Insights`;
-          const metaDesc = document.querySelector('meta[name="description"]');
-          if (metaDesc && res.data.excerpt) {
-            metaDesc.setAttribute("content", res.data.excerpt);
-          }
         } else {
-          setError("ဆောင်းပါး ရှာမတွေ့ပါ");
+          setError("missing");
         }
       } catch (err) {
         console.error("Failed to load article:", err);
-        setError(
-          err.message ||
-            "ဆောင်းပါး အချက်အလက်များ ရယူရာတွင် ချို့ယွင်းချက်ရှိနေပါသည်။"
-        );
+        setError("loadFailed");
       } finally {
         setLoading(false);
       }
@@ -59,10 +54,6 @@ export function BlogDetail() {
 
     loadArticle();
     window.scrollTo({ top: 0, behavior: "smooth" });
-
-    return () => {
-      document.title = "OTAS Tech Solutions | Best Tech Partner in Myanmar";
-    };
   }, [slug]);
 
   // Format date helper
@@ -70,7 +61,7 @@ export function BlogDetail() {
     if (!dateStr) return "";
     try {
       const date = new Date(dateStr);
-      return date.toLocaleDateString("en-US", {
+      return date.toLocaleDateString(language, {
         year: "numeric",
         month: "long",
         day: "numeric",
@@ -86,7 +77,7 @@ export function BlogDetail() {
   const handleCopyLink = () => {
     navigator.clipboard.writeText(currentUrl);
     setCopied(true);
-    toast.success("Link ကို Copy ကူးယူပြီးပါပြီ!");
+    toast.success(copy.copySuccess);
     setTimeout(() => setCopied(false), 2500);
   };
 
@@ -134,6 +125,7 @@ export function BlogDetail() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#FBFBFF] py-16">
+        <SEO />
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back button skeleton */}
           <div className="h-6 w-32 bg-slate-200 rounded-md animate-pulse mb-8" />
@@ -167,22 +159,23 @@ export function BlogDetail() {
   if (error || !blog) {
     return (
       <div className="min-h-screen bg-[#FBFBFF] py-20 flex items-center justify-center">
+        <SEO />
         <div className="max-w-md mx-auto px-4 text-center">
           <div className="inline-flex p-4 rounded-3xl bg-red-50 text-red-500 mb-4">
             <AlertCircle className="h-12 w-12" />
           </div>
           <h2 className="text-2xl font-bold text-slate-800 mb-2">
-            ဆောင်းပါး ရှာမတွေ့ပါ
+            {copy.notFound}
           </h2>
           <p className="text-slate-500 text-sm mb-6">
-            {error || "ဤဆောင်းပါးကို ရှာမတွေ့နိုင်ပါ သို့မဟုတ် ဖယ်ရှားလိုက်ပါပြီ။"}
+            {error === "loadFailed" ? copy.loadFailed : copy.missing}
           </p>
           <Button
             onClick={() => navigate("/blog")}
             className="bg-primary hover:bg-primary-dark text-white rounded-xl shadow-xs"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            <span>ဆောင်းပါးများ စာမျက်နှာသို့ ပြန်သွားမည်</span>
+            <span>{copy.back}</span>
           </Button>
         </div>
       </div>
@@ -191,6 +184,7 @@ export function BlogDetail() {
 
   return (
     <article className="min-h-screen bg-[#FBFBFF] py-12 md:py-16">
+      <SEO title={blog.title} titleSuffix="OTAS Insights" description={blog.excerpt} ogType="article" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Navigation Breadcrumb */}
         <motion.div
@@ -203,7 +197,7 @@ export function BlogDetail() {
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-primary transition-colors group"
           >
             <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-            <span>ဆောင်းပါးများ အားလုံးသို့ ပြန်သွားရန်</span>
+            <span>{copy.backAll}</span>
           </Link>
         </motion.div>
 
@@ -251,13 +245,13 @@ export function BlogDetail() {
             {/* Read Time */}
             <div className="flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-slate-400" />
-              <span>{blog.readTime || 5} မိနစ်ဖတ်ရန်</span>
+              <span>{blog.readTime || 5} {copy.readTime}</span>
             </div>
 
             {/* Views */}
             <div className="flex items-center gap-1.5 ml-auto text-slate-400">
               <Eye className="h-4 w-4" />
-              <span>{blog.views || 0} ကြိမ် ဖတ်ရှုပြီး</span>
+              <span>{blog.views || 0} {blog.views === 1 ? copy.view : copy.views}</span>
             </div>
           </div>
         </motion.header>
@@ -296,15 +290,16 @@ export function BlogDetail() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
           className="blog-content font-sans bg-white p-6 sm:p-10 md:p-12 rounded-3xl border border-slate-100 shadow-xs"
-          dangerouslySetInnerHTML={{ __html: blog.content || "<p>ဆောင်းပါး အကြောင်းအရာ မရှိသေးပါ။</p>" }}
-        />
+        >
+          {blog.content ? <div dangerouslySetInnerHTML={{ __html: blog.content }} /> : <p>{copy.noContent}</p>}
+        </motion.div>
 
         {/* Tags Section */}
         {blog.tags && blog.tags.length > 0 && (
           <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mr-2">
               <Tag className="h-3.5 w-3.5" />
-              <span>Tags:</span>
+              <span>{copy.tag}:</span>
             </div>
             {blog.tags.map((tag, idx) => (
               <Link
@@ -322,25 +317,25 @@ export function BlogDetail() {
         <div className="mt-10 p-6 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-slate-700 font-semibold text-sm">
             <Share2 className="h-4 w-4 text-primary" />
-            <span>ဤဆောင်းပါးကို မျှဝေရန်:</span>
+            <span>{copy.share}:</span>
           </div>
 
           <div className="flex items-center gap-2">
             {/* Copy Link */}
             <button
               onClick={handleCopyLink}
-              title="Copy Link"
+              title={copy.copy}
               className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer"
             >
               {copied ? (
                 <>
                   <Check className="h-4 w-4 text-green-600" />
-                  <span className="text-green-600">Copied!</span>
+                  <span className="text-green-600">{copy.copied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-4 w-4" />
-                  <span>Copy Link</span>
+                  <span>{copy.copy}</span>
                 </>
               )}
             </button>
@@ -348,7 +343,7 @@ export function BlogDetail() {
             {/* Facebook */}
             <button
               onClick={handleShareFacebook}
-              title="Share on Facebook"
+              title={copy.facebook}
               className="p-2.5 rounded-xl bg-[#1877F2]/10 hover:bg-[#1877F2]/20 text-[#1877F2] transition-colors cursor-pointer"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
@@ -359,7 +354,7 @@ export function BlogDetail() {
             {/* Twitter / X */}
             <button
               onClick={handleShareTwitter}
-              title="Share on X (Twitter)"
+              title={copy.twitter}
               className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 transition-colors cursor-pointer"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
@@ -370,7 +365,7 @@ export function BlogDetail() {
             {/* LinkedIn */}
             <button
               onClick={handleShareLinkedIn}
-              title="Share on LinkedIn"
+              title={copy.linkedin}
               className="p-2.5 rounded-xl bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 text-[#0A66C2] transition-colors cursor-pointer"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
@@ -381,7 +376,7 @@ export function BlogDetail() {
             {/* Telegram */}
             <button
               onClick={handleShareTelegram}
-              title="Share on Telegram"
+              title={copy.telegram}
               className="p-2.5 rounded-xl bg-[#229ED9]/10 hover:bg-[#229ED9]/20 text-[#229ED9] transition-colors cursor-pointer"
             >
               <Send className="h-4 w-4" />
@@ -398,7 +393,7 @@ export function BlogDetail() {
           >
             <Link to="/blog">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              <span>ဆောင်းပါးများ စာရင်းသို့ ပြန်သွားမည်</span>
+              <span>{copy.backList}</span>
             </Link>
           </Button>
         </div>

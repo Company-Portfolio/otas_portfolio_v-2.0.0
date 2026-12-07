@@ -3,9 +3,11 @@ import { useLocation } from "react-router-dom";
 import Hero from "@/components/sections/Hero";
 import { CaseStudySection } from "@/components/sections/CaseStudySection";
 import { motion } from "framer-motion";
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 
 export function Services() {
+  const { content } = useLanguage();
+  const copy = content.ui.services;
   const location = useLocation();
 
   useEffect(() => {
@@ -38,11 +40,7 @@ export function Services() {
       {/* Hero Section */}
       <Hero
         images={content.service.banner}
-        title={
-          <>
-            အိုတက်စ်က ကူညီဆောင်ရွက်ပေးနေတဲ့ <br /> နည်းပညာဆိုင်ရာ Services များ
-          </>
-        }
+        title={content.heroImg.serviceTitle}
       />
 
       {serviceList.map((service) => {
@@ -103,7 +101,7 @@ export function Services() {
                   </p>
 
                   <p className="text-slate-900 text-lg lg:text-[20px] font-bold font-aj11 pt-4">
-                    ဒီ Service ကိုအပ်နှံလိုက်ရုံနဲ့
+                    {copy.benefits}
                   </p>
 
                   <motion.ul

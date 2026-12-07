@@ -1,10 +1,11 @@
 import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
-import { content } from "@/data/content"
+import { useLanguage } from "@/i18n/language";
 import { fadeInUp, staggerContainer } from "@/utils/animations"
 
 export function ClientLogos() {
+  const { content } = useLanguage();
   return (
     <section className="py-16 md:py-24 bg-white select-none w-full">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
@@ -16,7 +17,7 @@ export function ClientLogos() {
           viewport={{ once: true, margin: "-100px" }}
           variants={fadeInUp}
         >
-          {"အိုတက်စ် နှင့် လက်တွဲထားသော လုပ်ငန်းများ"}
+          {content.clientsLogo.title}
         </motion.h2>
 
         <motion.div
@@ -56,7 +57,7 @@ export function ClientLogos() {
         >
           <Link to="/clients" className="group inline-flex flex-col items-center justify-center cursor-pointer">
             <div className="flex items-center gap-2 text-primary font-aj11 text-base sm:text-lg md:text-[20px]">
-              <span>{content.clients.viewAll || "လုပ်ငန်းရှင် အားလုံးကို ကြည့်မယ်"}</span>
+              <span>{content.clientsLogo.viewAll}</span>
               <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
             </div>
             <div className="w-full h-[2px] bg-[#2F75F7] mt-1 transition-transform duration-300 scale-x-100 group-hover:scale-x-110"></div>

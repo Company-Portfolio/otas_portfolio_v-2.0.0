@@ -1,6 +1,7 @@
 import { useEffect } from "react"
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom"
+import { BrowserRouter as Router, Routes, Route, useLocation, useMatch } from "react-router-dom"
 import { Toaster } from "react-hot-toast"
+import { SEO } from "@/components/SEO"
 import { Navbar } from "@/components/layout/Navbar"
 import { Footer } from "@/components/layout/Footer"
 import { Home } from "@/pages/Home"
@@ -22,11 +23,18 @@ function ScrollToTop() {
   return null
 }
 
+function DefaultSEO() {
+  const about = useMatch("/about")
+  const article = useMatch("/blog/:slug")
+  return about || article ? null : <SEO />
+}
+
 function App() {
   return (
     <Router>
       <Toaster position="bottom-right" reverseOrder={false} />
       <ScrollToTop />
+      <DefaultSEO />
       <div className="min-h-screen flex flex-col">
         <Navbar />
         <div className="flex-1 pt-15">

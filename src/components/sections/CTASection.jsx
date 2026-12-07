@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 import { fadeInUp, staggerContainer } from "@/utils/animations";
 
 export function CTASection() {
+  const { content } = useLanguage();
   return (
     <section className="py-[var(--section-py)] lg:py-[var(--section-py-lg)]">
       <div className="mx-auto max-w-7xl px-[var(--container-px)] sm:px-[var(--container-px-sm)] lg:px-[var(--container-px-lg)]">

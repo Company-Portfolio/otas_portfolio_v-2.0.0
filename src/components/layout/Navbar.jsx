@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Globe, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +10,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { content } from "@/data/content";
+import { useLanguage } from "@/i18n/language";
 
 export function Navbar() {
+  const { content, language, setLanguage } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -93,14 +94,8 @@ export function Navbar() {
             />
           </Link>
 
-          <div className="flex items-center gap-6 xl:gap-8">
-            <div className="hidden lg:flex items-center gap-6 xl:gap-8">
-              {/* <div className="flex items-center gap-1 text-[14px] md:text-[15px] font-semibold text-slate-700 hover:text-primary transition-colors cursor-pointer font-aj11">
-                <Globe className="h-4 w-4" />
-                <span>{content.nav.language.code}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-              </div> */}
-
+          <div className="ml-auto flex items-center gap-3 pr-2 lg:pr-0 xl:gap-6">
+            <div className="hidden lg:flex items-center gap-3 xl:gap-6">
               {/* Nav Links */}
               {content.nav.links.map((link) => (
                 <Link
@@ -117,6 +112,19 @@ export function Navbar() {
                 </Link>
               ))}
             </div>
+
+            <label className="flex shrink-0 items-center gap-1 rounded-md border border-slate-200 px-2 text-sm text-slate-800">
+              <Globe className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span className="sr-only">{content.nav.language.label}</span>
+              <select
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+                className="min-h-9 cursor-pointer bg-transparent pr-1 font-myanmar focus-visible:outline-primary"
+              >
+                <option value="en" lang="en">English</option>
+                <option value="my" lang="my">မြန်မာ</option>
+              </select>
+            </label>
 
             {/* CTA Button */}
             <Button
@@ -136,6 +144,7 @@ export function Navbar() {
             variant="ghost"
             size="icon"
             className="lg:hidden shrink-0 hover:bg-slate-50 rounded-lg cursor-pointer"
+            aria-label={content.ui.nav.openMenu}
             onClick={() => setIsOpen(true)}
           >
             <Menu className="h-5 w-5 text-slate-700" />
@@ -165,6 +174,7 @@ export function Navbar() {
                 variant="ghost"
                 size="icon"
                 className="rounded-lg cursor-pointer"
+                aria-label={content.ui.nav.closeMenu}
                 onClick={() => setIsOpen(false)}
               >
                 <X className="h-5 w-5 text-slate-500" />
@@ -173,13 +183,6 @@ export function Navbar() {
           </DialogHeader>
 
           <div className="flex flex-col gap-4 py-2 text-center">
-            {/* Language Selector */}
-            {/* <button className="flex items-center justify-center gap-2 text-[15px] font-bold text-slate-800 py-2 border-b border-slate-50">
-              <Globe className="h-4 w-4 text-slate-500" />
-              <span className="font-myanmar">{content.nav.language.code}</span>
-              <ChevronDown className="h-3 w-3 text-slate-400" />
-            </button> */}
-
             {/* Nav Links */}
             {content.nav.links.map((link) => (
               <Link

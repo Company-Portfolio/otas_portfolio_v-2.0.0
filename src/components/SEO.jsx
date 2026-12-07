@@ -1,8 +1,10 @@
 import { useEffect } from "react"
 import { useLocation } from "react-router-dom"
+import { useLanguage } from "@/i18n/language"
 
 export function SEO({
   title,
+  titleSuffix = "OTAS Tech Solutions",
   description,
   canonicalUrl,
   ogImage = "https://otastechsolutions.com/images/HeroBanner.png",
@@ -10,15 +12,13 @@ export function SEO({
   schema
 }) {
   const location = useLocation()
+  const { content, language } = useLanguage()
   const currentUrl = canonicalUrl || `https://otastechsolutions.com${location.pathname}`
   const fullTitle = title
-    ? `${title} | OTAS Tech Solutions`
+    ? `${title} | ${titleSuffix}`
     : "OTAS Tech Solutions - AI Automation & Custom Software Development in Myanmar"
 
-  const defaultDescription =
-    "OTAS Tech Solutions - မြန်မာနိုင်ငံရှိ လုပ်ငန်းရှင်များအတွက် AI Agent Automation၊ Custom Software Development၊ Business Website နှင့် Branding နည်းပညာဝန်ဆောင်မှုများ။"
-
-  const finalDescription = description || defaultDescription
+  const finalDescription = description || content.ui.seo.description
 
   useEffect(() => {
     // 1. Update Title
@@ -55,6 +55,8 @@ export function SEO({
     updateMetaTag('meta[property="og:image"]', "property", "og:image", ogImage)
     updateMetaTag('meta[property="og:site_name"]', "property", "og:site_name", "OTAS Tech Solutions")
 
+    updateMetaTag('meta[property="og:locale"]', "property", "og:locale", language === "my" ? "my_MM" : "en_US")
+
     // 5. Update Twitter Card Tags
     updateMetaTag('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image")
     updateMetaTag('meta[name="twitter:title"]', "name", "twitter:title", fullTitle)
@@ -74,7 +76,7 @@ export function SEO({
     } else if (schemaScript) {
       schemaScript.remove()
     }
-  }, [fullTitle, finalDescription, currentUrl, ogImage, ogType, schema])
+  }, [fullTitle, finalDescription, currentUrl, ogImage, ogType, schema, language])
 
   return null
 }

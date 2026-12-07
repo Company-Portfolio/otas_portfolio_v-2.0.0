@@ -1,9 +1,10 @@
 import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { content } from "@/data/content"
+import { useLanguage } from "@/i18n/language";
 import { fadeInUp, staggerContainer } from "@/utils/animations"
 function AboutLogo() {
+  const { content } = useLanguage();
     return (
         <div>
             <section className="py-[var(--section-py)] lg:py-[var(--section-py-lg)] bg-white">
@@ -53,7 +54,7 @@ function AboutLogo() {
                         variants={fadeInUp}
                     >
                         <Button variant="outline" size="lg">
-                            {content.clients.viewAll}
+                            {content.clientsLogo.viewAll}
                             <ArrowRight className="ml-2 h-5 w-5" />
                         </Button>
                     </motion.div>
