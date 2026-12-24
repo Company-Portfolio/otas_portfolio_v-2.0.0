@@ -21,23 +21,23 @@ export function ClientLogos() {
         </motion.h2>
 
         <motion.div
-          className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-8 gap-y-12 items-start mb-16"
+          className="-mx-4 mb-16 flex flex-wrap justify-center gap-y-12"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
           variants={staggerContainer}
         >
-          {content.clientsLogo.items.slice(0, 10).map((client) => (
+          {content.clientsLogo.items.map((client) => (
             <motion.div
               key={client.id}
-              className="flex flex-col items-center text-center space-y-4 group cursor-pointer"
+              className="group flex w-1/2 flex-col items-center space-y-4 px-4 sm:w-1/3 md:w-1/4 lg:w-1/5"
               variants={fadeInUp}
             >
-              <div className="h-16 w-16 md:h-20 md:w-20 flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+              <div className="h-16 w-16 md:h-20 md:w-20 flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-105">
                 <img
                   src={client.logo}
                   alt={client.name}
-                  className="max-h-full max-w-full object-contain"
+                  className="max-h-full max-w-full object-contain [&[alt=DeviHouse]]:scale-200 [&[alt='H2K_Clothset']]:scale-165"
                 />
               </div>
 

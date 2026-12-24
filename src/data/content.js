@@ -1,6 +1,13 @@
 const localized = Symbol("localized");
 const text = (my, en) => ({ [localized]: true, my, en });
 
+// Use the client's display name as the filename, e.g. "KHIT Silk & Fabrics.jpg".
+const additionalLogos = import.meta.glob("../assets/client-logos/*.{png,jpg,jpeg,webp,svg}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
 const messages = {
   ui: {
     contact: {
@@ -270,6 +277,11 @@ const messages = {
         name: "General Impex",
         logo: "/images/clientlogo/clientLogo (20).svg",
       },
+      ...Object.entries(additionalLogos).map(([path, logo]) => ({
+        id: path,
+        name: path.split("/").pop().replace(/\.[^.]+$/, ""),
+        logo,
+      })),
     ],
   },
   faq: {
