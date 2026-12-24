@@ -3,6 +3,18 @@ import { ArrowRight } from "lucide-react"
 import { Link } from "react-router-dom"
 import { useLanguage } from "@/i18n/language";
 import { fadeInUp, staggerContainer } from "@/utils/animations"
+import { cn } from "@/lib/utils"
+
+// Account for whitespace in the source images and contrast on the white section.
+const logoStyles = {
+  "Changan Myanmar": "size-full rounded-lg bg-blue-950",
+  DeviHouse: "scale-200",
+  "H2K Clothset": "scale-165",
+  "Ko Min DIY Store": "scale-150",
+  "MoKo Beauty Gallery": "scale-200",
+  "Shwe Pyi Thit": "scale-125",
+  "Sober Shield": "scale-200",
+}
 
 export function ClientLogos() {
   const { content } = useLanguage();
@@ -37,7 +49,7 @@ export function ClientLogos() {
                 <img
                   src={client.logo}
                   alt={client.name}
-                  className="max-h-full max-w-full object-contain [&[alt=DeviHouse]]:scale-200 [&[alt='H2K_Clothset']]:scale-165"
+                  className={cn("max-h-full max-w-full object-contain", logoStyles[client.name])}
                 />
               </div>
 
